@@ -1,0 +1,180 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>汉语教程 第二册</title>
+<meta name="claude:search" content="Тренажёр китайского языка на русском по структуре второй книги учебника 汉语教程: 25 уроков, порядок слов, слова, карточки с интервальным повторением, тесты, тоны и прописи в клетке 米字格.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700&family=Noto+Serif+SC:wght@400;700&display=swap">
+<style>
+/* Макет: слева оглавление книг, справа рабочий лист урока в стиле прописей */
+:root{--bg:#f6f8f7;--panel:#fff;--fg:#17211f;--mute:#5d6b68;--line:#d5dedb;--accent:#b8322a;--grid:#e3a29c;--ok:#1d7a52;--serif:"Noto Serif SC","Songti SC",serif;--sans:"Golos Text",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111716;--panel:#1a2321;--fg:#e8eeec;--mute:#9bada9;--line:#2e3b38;--accent:#f0776d;--grid:#7a3f3b;--ok:#5cc596;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111716;--panel:#1a2321;--fg:#e8eeec;--mute:#9bada9;--line:#2e3b38;--accent:#f0776d;--grid:#7a3f3b;--ok:#5cc596;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--sans);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px}
+.app{max-width:1040px;margin:auto;display:grid;grid-template-columns:270px minmax(0,1fr);gap:24px}
+@media (max-width:760px){.app{grid-template-columns:minmax(0,1fr)}}
+h1{font:700 24px var(--serif);margin:0}h2{font:700 26px/1.3 var(--serif);margin:0;text-wrap:balance}
+.mute{color:var(--mute);font-size:13px}
+button,input,textarea,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 12px;max-width:100%}
+button{cursor:pointer}button:hover{border-color:var(--accent)}
+button.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+details{border-bottom:1px solid var(--line);padding:6px 0}summary{cursor:pointer;font-weight:700}
+.lessons{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.lessons button{text-align:left;border-color:transparent;background:none;padding:4px 8px;display:flex;gap:8px}
+.lessons button.on{background:var(--accent);color:var(--bg)}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.hz{font-family:var(--serif)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td{border-bottom:1px solid var(--line);padding:6px 10px 6px 0}td.hz{font-size:22px;white-space:nowrap}
+textarea{width:100%;min-height:90px}
+.big{text-align:center;font:400 clamp(48px,12vw,84px)/1.3 var(--serif)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.opts button{padding:12px;font-size:18px}
+button.right{border:2px solid var(--ok);color:var(--ok)}button.wrong{border:2px solid var(--accent);color:var(--accent);text-decoration:line-through}
+canvas{width:min(100%,320px);aspect-ratio:1;touch-action:none;border:2px solid var(--accent);background:var(--panel);align-self:center;cursor:crosshair}
+</style>
+<div class="app">
+  <nav>
+    <h1>汉语教程 第二册</h1>
+    <p class="mute">3-е издание, 杨寄洲, BLCUP<br><span id="stat"></span></p>
+    <p class="mute" id="here" hidden></p>
+    <div id="books"></div>
+  </nav>
+  <main class="sheet">
+    <div><div class="mute" id="crumb"></div><h2 id="title" lang="zh-CN"></h2></div>
+    <div class="row" id="tabs"></div>
+    <div id="view" style="display:flex;flex-direction:column;gap:14px;min-width:0"></div>
+  </main>
+</div>
+<script>
+'use strict';
+// 3-е издание, вторая книга: 2A (12 уроков) и 2B (13 уроков)
+const BOOKS=[['2A','第二册(上)',1,12],['2B','第二册(下)',13,13]];
+const TITLES={'2A':["田芳去哪儿了", "玛丽哭了", "我吃了早饭就来了", "我都做对了", "我来了两个多月了", "我比你更喜欢音乐", "我们那儿的冬天跟北京一样冷", "冬天快要到了", "快上来吧，要开车了", "我听过钢琴协奏曲《黄河》", "我是跟旅游团一起来的", "我的护照你找到了没有"],'2B':['我的眼镜儿摔坏了','钥匙忘拔下来了','会议厅的门开着呢','前边开过来一辆空车','把“福”字倒着贴在门上','请把护照和机票给我','我的腿被自行车撞伤了','我看得懂，但是听不懂','山这么高，你爬得上去吗','我想起来了','寒假你打算去哪儿旅行','有困难找警察','吉利的数字']};
+// 2A: список слов с hanzistroke.com, перевод свой. 2B: демо-слова
+const DEMO={'2A-1':"喂|wèi|алло\n阿姨|āyí|тётя\n了|le|частица изменения, новой ситуации\n中学|zhōngxué|средняя школа\n出国|chū guó|поехать за границу\n打|dǎ|звонить (打电话)\n关机|guānjī|выключить телефон\n饿|è|голодный\n对了|duì le|кстати; да, вот ещё\n忘|wàng|забыть\n开机|kāi jī|включить телефон\n又|yòu|снова\n响|xiǎng|звучать, звонить\n接|jiē|принимать (звонок); встречать\n踢|tī|пинать; играть (в футбол)\n比赛|bǐsài|соревнование, матч\n队|duì|команда\n输|shū|проиграть\n赢|yíng|выиграть\n比|bǐ|к (о счёте: 2 к 1)\n祝贺|zhùhè|поздравлять\n哎|āi|эй! (привлечь внимание, напомнить)\n上|shàng|посещать (занятия)\n托福|tuōfú|TOEFL\n已经|yǐjīng|уже\n考|kǎo|сдавать экзамен\n陪|péi|сопровождать, составить компанию",'2A-2':"病人|bìngrén|больной, пациент\n肚子|dùzi|живот\n厉害|lìhai|сильный, серьёзный; свирепый\n了|le|частица завершённого действия\n片|piàn|таблетка; ломтик (счётное слово)\n拉肚子|lā dùzi|страдать расстройством желудка\n鱼|yú|рыба\n牛肉|niúròu|говядина\n化验|huàyàn|лабораторный анализ\n大便|dàbiàn|кал; испражняться\n检查|jiǎnchá|осматривать, проверять\n结果|jiéguǒ|результат\n出来|chūlai|выходить, появляться\n得|dé|заболеть, получить (болезнь)\n肠炎|chángyán|энтерит\n消化|xiāohuà|переваривать\n开|kāi|выписывать (лекарство)\n打针|dǎ zhēn|делать укол\n后|hòu|после, потом\n哭|kū|плакать\n寂寞|jìmò|одинокий\n所以|suǒyǐ|поэтому\n难过|nánguò|грустный, расстроенный\n别|bié|не надо\n礼堂|lǐtáng|актовый зал\n舞会|wǔhuì|танцевальный вечер\n跳舞|tiào wǔ|танцевать",'2A-3':"套|tào|комплект (счётное слово для квартир)\n房子|fángzi|дом, квартира\n满意|mǎnyì|довольный\n有的|yǒude|некоторые\n周围|zhōuwéi|окрестности, вокруг\n环境|huánjìng|окружающая обстановка\n乱|luàn|беспорядочный\n厨房|chúfáng|кухня\n卧室|wòshì|спальня\n客厅|kètīng|гостиная\n面积|miànjī|площадь\n层|céng|этаж (счётное слово)\n平米|píngmǐ|квадратный метр\n上去|shàngqu|подниматься (туда)\n阳光|yángguāng|солнечный свет\n还是|háishi|лучше бы\n妻子|qīzi|жена\n堵车|dǔ chē|пробка на дороге\n赶|gǎn|спешить, успевать (на)\n才|cái|только тогда, лишь\n要是|yàoshi|если\n租|zū|арендовать, снимать\n房租|fángzū|арендная плата\n虽然|suīrán|хотя\n真|zhēn|действительно, очень\n条|tiáo|счётное слово: реки, рыбы, ноги\n河|hé|река\n交通|jiāotōng|транспорт, сообщение\n方便|fāngbiàn|удобный\n公共汽车|gōnggòng qìchē|автобус\n站|zhàn|станция, остановка\n车站|chēzhàn|вокзал, остановка\n旁边|pángbiān|сбоку, рядом\n地铁|dìtiě|метро\n附近|fùjìn|поблизости\n体育馆|tǐyùguǎn|спортзал",'2A-4':"考试|kǎoshì|экзамен; сдавать экзамен\n题|tí|вопрос, задание\n完|wán|закончить\n道|dào|счётное слово для вопросов и заданий\n成绩|chéngjì|оценка, результат\n句子|jùzi|предложение\n看见|kànjiàn|увидеть\n干什么|gàn shénme|зачем\n词|cí|слово\n糟糕|zāogāo|плохо дело; ужас\n成|chéng|превратиться в, стать\n回信|huí xìn|ответить на письмо\n故事|gùshi|рассказ, история\n有意思|yǒu yìsi|интересный\n页|yè|страница\n笑|xiào|смеяться, улыбаться\n会话|huìhuà|беседовать\n念|niàn|читать вслух\n答|dá|отвечать\n办法|bànfǎ|способ, выход\n合上|héshang|закрыть (книгу)\n打开|dǎkāi|открыть\n听见|tīngjiàn|услышать\n作业|zuòyè|домашнее задание\n熟|shú|хорошо знакомый",'2A-5':"生活|shēnghuó|жизнь; жить\n差不多|chàbuduō|почти, примерно\n习惯|xíguàn|привыкнуть; привычка\n不过|búguò|однако, но\n气候|qìhòu|климат\n干燥|gānzào|сухой (о климате)\n干净|gānjìng|чистый\n菜|cài|блюдо, еда\n油腻|yóunì|жирный (о еде)\n牛奶|niúnǎi|молоко\n课间|kèjiān|перемена\n块|kuài|кусок (счётное слово)\n点心|diǎnxin|выпечка, закуска\n从来|cónglái|всегда (с давних пор)\n午觉|wǔjiào|послеобеденный сон\n游泳|yóu yǒng|плавать\n散步|sàn bù|гулять\n功课|gōngkè|уроки, задания\n记|jì|запоминать\n住|zhù|результатив: закрепить, удержать\n一般|yìbān|обычный, обычно\n感谢|gǎnxiè|благодарить\n父母|fùmǔ|родители\n机会|jīhuì|возможность, шанс\n原来|yuánlái|первоначально; оказывается\n延长|yáncháng|продлевать\n练|liàn|тренироваться\n气功|qìgōng|цигун\n好|hǎo|весьма, очень\n不一定|bù yídìng|не обязательно\n钟头|zhōngtóu|час\n效果|xiàoguǒ|эффект, результат\n挺|tǐng|довольно, весьма\n好处|hǎochù|польза\n慢性病|mànxìngbìng|хроническая болезнь\n高血压|gāoxuèyā|гипертония\n失眠|shī mián|страдать бессонницей\n必须|bìxū|обязательно, должен\n打鱼|dǎ yú|ловить рыбу\n晒|shài|сушить на солнце; греться",'2A-6':"变化|biànhuà|изменение; меняться\n暑假|shǔjià|летние каникулы\n还|hái|ещё (при сравнении)\n比|bǐ|чем, по сравнению с\n人口|rénkǒu|население\n最|zuì|самый\n城市|chéngshì|город\n增加|zēngjiā|увеличивать(ся)\n建筑|jiànzhù|здание, архитектура\n过去|guòqù|прошлое, раньше\n更|gèng|ещё более\n漂亮|piàoliang|красивый\n冬|dōng|зима\n暖和|nuǎnhuo|тёплый\n可是|kěshì|но\n天气|tiānqì|погода\n预报|yùbào|прогноз\n气温|qìwēn|температура воздуха\n高|gāo|высокий\n度|dù|градус\n屋子|wūzi|комната\n暖气|nuǎnqì|отопление\n感觉|gǎnjué|чувствовать; ощущение\n家庭|jiātíng|семья\n旅馆|lǚguǎn|гостиница\n饭店|fàndiàn|отель; ресторан\n迷|mí|фанат; увлекаться\n光|guāng|только, одни лишь\n交响乐|jiāoxiǎngyuè|симфония\n下载|xiàzài|скачивать\n首|shǒu|счётное слово для песен и стихов\n也许|yěxǔ|возможно\n古典|gǔdiǎn|классический\n现代|xiàndài|современный\n世界|shìjiè|мир\n名曲|míngqǔ|знаменитое произведение (музыка)\n民歌|míngē|народная песня\n流行|liúxíng|популярный\n歌曲|gēqǔ|песня\n年轻|niánqīng|молодой\n歌词|gēcí|текст песни\n有些|yǒuxiē|некоторые\n遥远|yáoyuǎn|далёкий",'2A-7':"国家|guójiā|страна, государство\n一样|yíyàng|одинаковый\n时差|shíchā|разница во времени\n夜|yè|ночь\n季节|jìjié|время года\n春|chūn|весна\n夏|xià|лето\n秋|qiū|осень\n热|rè|жаркий\n冷|lěng|холодный\n刮风|guā fēng|дует ветер\n下雪|xià xuě|идёт снег\n不但…而且…|búdàn…érqiě…|не только…, но и…\n分|fēn|балл\n得|dé|получить\n听写|tīngxiě|диктант; писать диктант\n周末|zhōumò|выходные\n出去|chūqù|выходить (отсюда)\n历史|lìshǐ|история\n产生|chǎnshēng|возникать, порождать\n画册|huàcè|альбом репродукций\n研究|yánjiū|исследовать, изучать\n只是|zhǐshì|только, просто\n老|lǎo|старый\n改革|gǎigé|реформа\n开放|kāifàng|открытость; открывать\n一切|yíqiè|всё",'2A-8':"爱|ài|любить\n滑冰|huá bīng|кататься на коньках\n滑雪|huá xuě|кататься на лыжах\n家乡|jiāxiāng|родные места\n水|shuǐ|вода\n有名|yǒumíng|известный\n风景|fēngjǐng|пейзаж\n区|qū|район, зона\n旅游|lǚyóu|путешествовать, туризм\n尤其|yóuqí|особенно\n凉快|liángkuai|прохладный\n避暑|bì shǔ|спасаться от жары\n人家|rénjiā|семья, дом\n靠|kào|зависеть от, опираться на\n经营|jīngyíng|вести дело, управлять\n发财|fā cái|разбогатеть\n树叶|shùyè|листья деревьев\n捡|jiǎn|подбирать, собирать\n红叶|hóngyè|красные осенние листья\n着急|zháo jí|волноваться\n着呢|zhene|очень (усилительная частица)\n表|biǎo|часы (наручные)\n坏|huài|сломанный, испорченный\n哎呀|āiyā|ой! ах!\n停|tíng|остановиться\n该|gāi|следует, пора\n电池|diànchí|батарейка\n迟到|chídào|опаздывать\n好事|hǎoshì|хорошее дело, радостное событие\n啦|la|восклицательная частица\n母亲|mǔqīn|мать\n地|de|показатель обстоятельства (…地 + глагол)\n结婚|jié hūn|жениться, выйти замуж\n未婚夫|wèihūnfū|жених\n将来|jiānglái|будущее\n这样|zhèyàng|так, такой",'2A-9':"开会|kāi huì|проводить собрание, быть на собрании\n教学|jiàoxué|преподавание\n研讨会|yántǎohuì|семинар, симпозиум\n经过|jīngguò|проходить через, мимо\n向|xiàng|в сторону, к\n问好|wèn hǎo|передавать привет\n捎|shāo|передать с кем-то, захватить\n送|sòng|доставить; дарить; провожать\n过去|guòqu|пройти туда\n过来|guòlai|подойти сюда\n辛苦|xīnkǔ|тяжёлый труд; спасибо за труды\n麻烦|máfan|беспокоить; хлопотный\n趟|tàng|раз (счётное слово для поездок)\n进去|jìnqu|войти (туда)\n爱人|àiren|супруг, супруга\n办事|bàn shì|заниматься делами\n慢|màn|медленный\n上来|shànglai|подняться (сюда)\n马上|mǎshàng|сейчас же\n开车|kāi chē|вести машину; отправляться\n照相机|zhàoxiàngjī|фотоаппарат\n座位|zuòwèi|место, сиденье\n注意|zhùyì|обращать внимание\n出土|chū tǔ|быть найденным при раскопках\n文物|wénwù|памятник культуры, артефакт\n展览|zhǎnlǎn|выставка; выставлять\n大约|dàyuē|приблизительно\n要求|yāoqiú|требовать; требование\n声|shēng|звук; раз (о звуках)\n清楚|qīngchu|ясный, отчётливый\n师傅|shīfu|мастер (обращение)\n大使馆|dàshǐguǎn|посольство\n台湾|Táiwān|Тайвань\n香港|Xiānggǎng|Гонконг\n赵|Zhào|Чжао (фамилия)",'2A-10':"过|guo|показатель прошлого опыта\n住院|zhù yuàn|лежать в больнице\n中医|zhōngyī|традиционная китайская медицина\n苦|kǔ|горький\n中成药|zhōngchéngyào|готовое китайское лекарство\n甜|tián|сладкий\n摸|mō|трогать, щупать\n脉|mài|пульс\n药方|yàofāng|рецепт\n按摩|ànmó|массаж\n针灸|zhēnjiǔ|иглоукалывание и прижигание\n方法|fāngfǎ|метод\n治|zhì|лечить\n针|zhēn|игла\n扎针|zhā zhēn|делать иглоукалывание\n细|xì|тонкий\n曾经|céngjīng|когда-то, однажды\n第|dì|префикс порядковых числительных\n中餐|zhōngcān|китайская еда\n烤鸭|kǎoyā|утка по-пекински (жареная)\n白薯|báishǔ|батат\n糖葫芦|tánghúlu|засахаренные ягоды на палочке\n什么的|shénme de|и тому подобное\n亲耳|qīn'ěr|своими ушами\n钢琴|gāngqín|фортепиано\n家|jiā|суффикс специалиста (-ист)\n演奏|yǎnzòu|исполнять (на инструменте)\n极了|jíle|крайне, ужасно (после прилагательного)\n小提琴|xiǎotíqín|скрипка\n协奏曲|xiézòuqǔ|концерт (для инструмента с оркестром)\n好听|hǎotīng|приятный на слух\n还|huán|возвращать\n嘛|ma|частица: это же очевидно\n哈尔滨|Hā'ěrbīn|Харбин\n海南岛|Hǎinán Dǎo|остров Хайнань\n泰山|Tài Shān|гора Тайшань\n西安|Xī'ān|Сиань\n敦煌|Dūnhuáng|Дуньхуан\n颐和园|Yíhé Yuán|Летний дворец\n故宫|Gùgōng|Запретный город\n长城|Chángchéng|Великая Китайская стена\n黄河|Huáng Hé|Хуанхэ (фортепианный концерт)\n梁祝|Liáng Zhù|«Лян и Чжу» (скрипичный концерт)",'2A-11':"前天|qiántiān|позавчера\n导游|dǎoyóu|экскурсовод, гид\n研究生|yánjiūshēng|магистрант, аспирант\n打工|dǎ gōng|подрабатывать\n利用|lìyòng|использовать\n假期|jiàqī|каникулы, отпуск\n旅行社|lǚxíngshè|турагентство\n组织|zǔzhī|организовывать; организация\n老板|lǎobǎn|начальник, хозяин\n需要|xūyào|нуждаться; потребность\n经常|jīngcháng|часто\n收集|shōují|собирать\n一…就…|yī…jiù…|как только…, сразу…\n安排|ānpái|устраивать, планировать\n帮助|bāngzhù|помогать\n高铁|gāotiě|высокоскоростная железная дорога\n铁路|tiělù|железная дорога\n风光|fēngguāng|пейзажи, виды\n商量|shāngliang|советоваться, обсуждать\n故乡|gùxiāng|родина, родные края\n自由|zìyóu|свободный\n活动|huódòng|мероприятие; двигаться\n马马虎虎|mǎmahūhū|так себе\n老外|lǎowài|иностранец\n呀|ya|частица (вариант 啊)\n鼻子|bízi|нос\n头发|tóufa|волосы\n眼睛|yǎnjing|глаза\n声调|shēngdiào|тон (слога)\n互相|hùxiāng|взаимно, друг друга\n希望|xīwàng|надеяться; надежда\n丹尼丝|Dānnísī|Дениз (имя)\n深圳|Shēnzhèn|Шэньчжэнь\n孔子|Kǒngzǐ|Конфуций",'2A-12':"护照|hùzhào|паспорт\n半天|bàntiān|долго; полдня\n着|zháo|результатив: добиться цели (找着 — найти)\n放|fàng|класть\n签证|qiānzhèng|виза\n手提包|shǒutíbāo|ручная сумка\n交|jiāo|сдавать, отдавать\n好好儿|hǎohāor|как следует\n大衣|dàyī|пальто\n口袋|kǒudài|карман\n丢三落四|diūsān-làsì|рассеянный, всё теряет и забывает\n可|kě|ну и, же (усиление)\n球迷|qiúmí|болельщик\n程度|chéngdù|степень, уровень\n为了|wèile|ради, для того чтобы\n正常|zhèngcháng|нормальный\n承认|chéngrèn|признавать\n发狂|fā kuáng|сходить с ума\n锦标赛|jǐnbiāosài|чемпионат\n期间|qījiān|период\n像|xiàng|быть похожим; будто\n生病|shēng bìng|заболеть\n白天|báitiān|днём, дневное время\n精神|jīngshen|бодрость; бодрый\n贴|tiē|клеить\n通知|tōngzhī|уведомление; извещать\n暂停|zàntíng|временно приостановить\n营业|yíngyè|работать (о магазине)\n算|suàn|считаться\n现场|xiànchǎng|место события\n亲眼|qīnyǎn|своими глазами\n准|zhǔn|разрешать\n辞职|cí zhí|уволиться по собственному желанию\n最后|zuìhòu|последний; в конце концов\n成|chéng|получиться, удаться\n佩服|pèifú|восхищаться, уважать\n棒|bàng|отличный, молодец\n欧洲|Ōuzhōu|Европа\n世界杯|Shìjièbēi|Кубок мира",'2B-13':'眼镜|yǎnjìng|очки\n摔|shuāi|упасть, уронить\n坏|huài|сломанный\n修|xiū|чинить','2B-14':'钥匙|yàoshi|ключ\n忘|wàng|забыть\n拔|bá|вытаскивать\n锁|suǒ|замок; запирать','2B-15':'会议|huìyì|собрание\n开|kāi|открывать\n关|guān|закрывать\n挂|guà|висеть, вешать','2B-16':'前边|qiánbian|впереди\n辆|liàng|счётное слово для машин\n空车|kōngchē|свободная машина\n停|tíng|останавливаться','2B-17':'福|fú|счастье\n倒|dào|вверх ногами\n贴|tiē|клеить\n春节|chūnjié|Праздник весны','2B-18':'护照|hùzhào|паспорт\n机票|jīpiào|авиабилет\n行李|xíngli|багаж\n托运|tuōyùn|сдавать в багаж','2B-19':'腿|tuǐ|нога\n撞|zhuàng|сталкиваться\n伤|shāng|ранить\n医院|yīyuàn|больница','2B-20':'懂|dǒng|понимать\n听|tīng|слушать\n京剧|jīngjù|пекинская опера\n字幕|zìmù|субтитры','2B-21':'山|shān|гора\n高|gāo|высокий\n爬|pá|карабкаться\n累|lèi|уставший','2B-22':'想|xiǎng|думать\n记|jì|помнить\n名字|míngzi|имя\n认识|rènshi|быть знакомым','2B-23':'寒假|hánjià|зимние каникулы\n打算|dǎsuàn|планировать\n旅行|lǚxíng|путешествовать\n暖和|nuǎnhuo|тёплый','2B-24':'困难|kùnnan|трудность\n找|zhǎo|искать\n警察|jǐngchá|полицейский\n帮助|bāngzhù|помогать','2B-25':'吉利|jílì|благоприятный\n数字|shùzì|число\n号码|hàomǎ|номер\n喜欢|xǐhuan|нравиться'};
+// Примеры составлены для приложения, это не предложения из учебника
+const SENT={'2B-13':'我 把 手机 摔 坏 了|Я уронил и разбил телефон','2B-14':'你 忘 把 书包 拿 回来 了|Ты забыл принести обратно портфель','2B-15':'墙 上 挂 着 一 张 地图|На стене висит карта','2B-16':'楼 上 走 下来 一 个 人|Сверху спускается какой-то человек','2B-17':'请 把 桌子 搬 到 外边 去|Пожалуйста, вынеси стол наружу','2B-18':'请 把 你 的 词典 借 给 我|Одолжи мне, пожалуйста, свой словарь','2B-19':'我 的 自行车 被 他 骑 走 了|Мой велосипед он увёл (уехал на нём)','2B-20':'我 听 得 懂 老师 的 话|Я понимаю на слух, что говорит учитель','2B-21':'东西 太 多 ， 我 拿 不 了|Вещей слишком много, мне не унести','2B-22':'我 想 不 起来 他 的 名字 了|Не могу вспомнить его имя','2B-23':'哪儿 暖和 我 就 去 哪儿|Поеду туда, где тепло','2B-24':'他 连 地址 都 忘 了|Он забыл даже адрес','2B-25':'很 多 人 喜欢 数字 八|Многим нравится число восемь'};
+const KEY='hanyu3-book2';
+let S={words:{},notes:{},box:{},titles:{},sent:{}};
+try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}stats()};
+const parse=t=>t.split('\n').map(l=>l.split(/\s*[|;\t]\s*/)).filter(p=>p.length>=3&&p[0].trim()).map(p=>({h:p[0].trim(),p:tones(p[1]),r:p.slice(2).join('; ').trim()}));
+// ni3 hao3 -> nǐ hǎo
+function tones(s){const M={a:'āáǎà',e:'ēéěè',i:'īíǐì',o:'ōóǒò',u:'ūúǔù','ü':'ǖǘǚǜ'};
+return s.replace(/u:|v/g,'ü').replace(/([a-zü]+)([1-5])/gi,(_,w,n)=>{if(n==5)return w;
+const l=w.toLowerCase();let i=l.indexOf('a');if(i<0)i=l.indexOf('e');if(i<0)i=l.indexOf('ou');
+if(i<0)for(let k=l.length-1;k>=0;k--)if(M[l[k]]){i=k;break}
+return i<0?w:w.slice(0,i)+M[l[i]][n-1]+w.slice(i+1)})}
+const wordsOf=id=>S.words[id]??(DEMO[id]?parse(DEMO[id]):[]);
+const allWords=()=>[...new Set([...Object.keys(DEMO),...Object.keys(S.words)])].flatMap(wordsOf);
+const titleOf=(b,n)=>S.titles[b+'-'+n]||TITLES[b]?.[n-BOOKS.find(x=>x[0]===b)[2]]||'第'+n+'课';
+let cur={b:'2A',n:1},tab='Карточки',rev=false;
+const key=w=>w.h+'|'+w.r;
+const id=()=>cur.b+'-'+cur.n;
+const $=s=>document.getElementById(s);
+function el(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids.filter(k=>k!=null));return e}
+const btn=(t,fn,c='')=>el('button',{type:'button',textContent:t,onclick:fn,className:c});
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function speak(t){if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=.8;
+const v=speechSynthesis.getVoices().find(v=>/zh[-_]CN/i.test(v.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}
+function stats(){const b=Object.values(S.box);$('stat').textContent=`Изучается слов: ${b.length}, выучено: ${b.filter(x=>x.l>=4).length}`}
+
+const NARROW=matchMedia('(max-width:760px)').matches;
+function nav(){const root=$('books');root.textContent='';
+for(const[b,name,start,count]of BOOKS){const d=el('details',{open:b===cur.b&&!NARROW},el('summary',{textContent:`${b} · ${name}`}));
+const list=el('div',{className:'lessons'});
+for(let n=start;n<start+count;n++)list.append(btn('',()=>{cur={b,n};render();if(NARROW)$('crumb').scrollIntoView()},b===cur.b&&n===cur.n?'on':''));
+[...list.children].forEach((x,i)=>x.append(el('span',{textContent:start+i}),el('span',{className:'hz',textContent:titleOf(b,start+i)})));
+d.append(list);root.append(d)}}
+
+const VIEWS={
+'Порядок слов'(v){const own=S.sent[id()]||[],list=[...(SENT[id()]?[SENT[id()]]:[]),...own];
+ if(list.length){const[zh,ru]=list[Math.random()*list.length|0].split('|'),parts=zh.trim().split(/\s+/),picked=[];
+  const out=el('div',{className:'row hz',style:'min-height:52px;font-size:24px;border-bottom:2px solid var(--grid)',lang:'zh-CN'}),bank=el('div',{className:'row'}),msg=el('div',{role:'status'});
+  let order=shuffle(parts.map((_,i)=>i));
+  const paint=()=>{out.textContent='';bank.textContent='';msg.textContent='';
+   picked.forEach((i,k)=>out.append(btn(parts[i],()=>{picked.splice(k,1);paint()},'hz')));
+   order.filter(i=>!picked.includes(i)).forEach(i=>bank.append(btn(parts[i],()=>{picked.push(i);paint()},'hz')));
+   if(picked.length===parts.length){const ok=picked.map(i=>parts[i]).join('')===parts.join('');msg.textContent=ok?'Верно!':'Не совпало. Нажмите на слово в строке, чтобы убрать его.';msg.style.color=ok?'var(--ok)':'var(--accent)';if(ok)speak(parts.join(''))}};
+  v.append(el('div',{textContent:ru}),out,bank,msg,el('div',{className:'row'},btn('Другое предложение',render),btn('Показать ответ',()=>{msg.textContent=parts.join('');msg.style.color=''})));paint()}
+ else v.append(el('p',{textContent:'В этом уроке пока нет предложений. Добавьте их ниже.'}));
+ const t=el('textarea',{id:'sadd',placeholder:'Слова через пробел | перевод\n我 比 他 高 | Я выше него'});
+ v.append(t,el('div',{className:'row'},btn('Добавить предложения',()=>{const add=t.value.split('\n').filter(l=>/\S\s+\S.*\|.*\S/.test(l));if(!add.length){t.focus();return}
+  S.sent[id()]=[...own,...add];save();render()})))},
+
+'Слова'(v){const list=wordsOf(id());
+ if(!S.words[id()]&&DEMO[id()])v.append(el('div',{className:'mute',textContent:cur.b==='2A'?'Список слов урока с hanzistroke.com, перевод на русский сделан для приложения.':'Демо-набор по теме урока. Замените его списком 生词 из своего экземпляра учебника.'}));
+ if(list.length)v.append(el('div',{className:'scroll'},el('table',{},...list.map((w,i)=>el('tr',{},
+  el('td',{className:'hz',lang:'zh-CN',textContent:w.h}),el('td',{textContent:w.p}),el('td',{textContent:w.r}),
+  el('td',{},el('div',{className:'row'},btn('🔊',()=>speak(w.h)),btn('Удалить',()=>{S.words[id()]=list.filter((_,k)=>k!==i);save();render()}))))))));
+ else v.append(el('p',{textContent:'В этом уроке пока нет слов. Добавьте их ниже.'}));
+ const t=el('textarea',{id:'add',placeholder:'По слову на строку: 汉字 | пиньинь | перевод\n朋友 | peng2you5 | друг'});
+ v.append(t,el('div',{className:'row'},btn('Добавить слова',()=>{const add=parse(t.value);if(!add.length){t.focus();return}
+  S.words[id()]=[...list,...add];save();render()})));
+ const name=el('input',{id:'name',value:titleOf(cur.b,cur.n),lang:'zh-CN'});
+ v.append(el('div',{className:'row'},name,btn('Переименовать урок',()=>{S.titles[id()]=name.value.trim();save();render()})))},
+
+'Карточки'(v){const now=Date.now(),list=wordsOf(id()),due=list.filter(w=>(S.box[key(w)]?.due||0)<=now);
+ if(!list.length)return v.append(el('p',{textContent:'Сначала добавьте слова на вкладке «Слова».'}));
+ v.append(el('div',{className:'row'},btn('汉字 → перевод',()=>{rev=false;render()},rev?'':'on'),btn('Перевод → 汉字',()=>{rev=true;render()},rev?'on':'')));
+ if(!due.length)return v.append(el('p',{textContent:'На сегодня всё повторено.'}),btn('Повторить всё заново',()=>{list.forEach(w=>{if(S.box[key(w)])S.box[key(w)].due=0});save();render()}));
+ const w=due[Math.random()*due.length|0],back=el('div',{style:'text-align:center;font-size:20px',hidden:true});
+ if(rev)back.append(el('div',{className:'big',lang:'zh-CN',textContent:w.h}),w.p);else back.textContent=`${w.p} · ${w.r}`;
+ const front=el('div',{className:'big',textContent:rev?w.r:w.h,lang:rev?'ru':'zh-CN'});if(rev)front.style.fontSize='30px';
+ const grade=ok=>{const l=ok?Math.min((S.box[key(w)]?.l||0)+1,5):0;S.box[key(w)]={l,due:Date.now()+[0,1,3,7,14,30][l]*864e5};save();render()};
+ const marks=el('div',{className:'row',hidden:true},btn('Не помню',()=>grade(false)),btn('Помню',()=>grade(true),'on'));
+ const say=btn('🔊 Произнести',()=>speak(w.h));say.hidden=rev;
+ v.append(el('div',{className:'mute',textContent:`Осталось сегодня: ${due.length} из ${list.length}`}),front,back,
+  el('div',{className:'row'},btn('Показать ответ',()=>{back.hidden=marks.hidden=say.hidden=false}),say),marks)},
+
+'Тест'(v){const list=wordsOf(id()),pool=allWords();
+ if(!list.length||pool.length<4)return v.append(el('p',{textContent:'Для теста нужны слова в уроке и хотя бы 4 слова всего.'}));
+ const w=list[Math.random()*list.length|0],[q,a,label]=[['h','r','Выберите перевод'],['r','h','Выберите иероглиф'],['h','p','Выберите чтение']][Math.random()*3|0];
+ const others=shuffle([...new Set(pool.map(x=>x[a]))].filter(x=>x!==w[a])).slice(0,3);
+ const next=btn('Следующий вопрос',render,'on');next.hidden=true;
+ const box=el('div',{className:'opts'});
+ for(const o of shuffle([w[a],...others]))box.append(btn(o,e=>{[...box.children].forEach(c=>{c.disabled=true;if(c.textContent===w[a])c.className='right'});
+  if(o!==w[a])e.currentTarget.className='wrong';next.hidden=false}));
+ v.append(el('div',{className:'mute',textContent:label}),el('div',{className:'big',textContent:w[q],style:q==='r'?'font-size:32px':''}),box,el('div',{className:'row'},next))},
+
+'Тоны'(v){const SETS=[['妈','麻','马','骂','ma'],['八','拔','把','爸','ba'],['汤','糖','躺','烫','tang'],['通','同','桶','痛','tong'],['方','房','访','放','fang']];
+ const set=SETS[Math.random()*SETS.length|0],n=Math.random()*4|0,msg=el('div',{className:'big',style:'font-size:30px',textContent:'?'});
+ const box=el('div',{className:'opts'});
+ ['1 ˉ ровный','2 ˊ восходящий','3 ˇ низкий','4 ˋ падающий'].forEach((t,i)=>box.append(btn(t,e=>{
+  if(i!==n)e.currentTarget.className='wrong';box.children[n].className='right';msg.textContent=`${set[n]} ${tones(set[4]+(n+1))}`})));
+ v.append(el('div',{className:'mute',textContent:'Прослушайте слог и определите тон. Нужен китайский голос в системе или браузере.'}),
+  el('div',{className:'row'},btn('🔊 Прослушать',()=>speak(set[n]),'on'),btn('Другой слог',render)),msg,box)},
+
+'Прописи'(v){const chars=[...new Set(wordsOf(id()).flatMap(w=>[...w.h]))].filter(c=>/\p{Script=Han}/u.test(c));
+ if(!chars.length)chars.push('永');
+ let ch=chars[0],guide=true,strokes=[],live=null;
+ const c=el('canvas',{width:600,height:600}),g=c.getContext('2d');
+ const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+ function draw(){g.clearRect(0,0,600,600);g.strokeStyle=css('--grid');g.lineWidth=2;g.setLineDash([10,8]);g.beginPath();
+  for(const[a,b,x,y]of[[0,0,600,600],[600,0,0,600],[300,0,300,600],[0,300,600,300]]){g.moveTo(a,b);g.lineTo(x,y)}g.stroke();g.setLineDash([]);
+  if(guide){g.globalAlpha=.18;g.fillStyle=css('--fg');g.font='460px '+css('--serif');g.textAlign='center';g.textBaseline='middle';g.fillText(ch,300,320);g.globalAlpha=1}
+  g.strokeStyle=css('--fg');g.lineWidth=18;g.lineCap=g.lineJoin='round';
+  for(const s of strokes){g.beginPath();s.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}}
+ const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*600/r.height]};
+ c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);live=[pt(e)];strokes.push(live);draw()};
+ c.onpointermove=e=>{if(live){live.push(pt(e));draw()}};
+ c.onpointerup=c.onpointercancel=()=>{live=null};
+ const pick=el('div',{className:'row'},...chars.map(x=>btn(x,()=>{ch=x;strokes=[];draw()},'hz')));
+ v.append(pick,c,el('div',{className:'row'},btn('Отменить черту',()=>{strokes.pop();draw()}),btn('Очистить',()=>{strokes=[];draw()}),btn('Образец вкл/выкл',()=>{guide=!guide;draw()})));
+ draw();document.fonts?.load('100px "Noto Serif SC"',chars.join('')).then(draw,()=>{})},
+
+'Заметки'(v){const t=el('textarea',{id:'note',value:S.notes[id()]||'',placeholder:'Грамматика урока своими словами, примеры, вопросы преподавателю'});
+ t.style.minHeight='180px';t.oninput=()=>{S.notes[id()]=t.value;save()};
+ const d=el('textarea',{id:'data',placeholder:'Вставьте сюда копию данных, чтобы восстановить её'}),m=el('span',{className:'mute'});
+ v.append(t,el('h3',{textContent:'Резервная копия'}),d,el('div',{className:'row'},
+  btn('Выгрузить данные',()=>{d.value=JSON.stringify(S);d.select()}),
+  btn('Загрузить из поля',()=>{try{const x=JSON.parse(d.value);if(!x.words)throw 0;S={words:{},notes:{},box:{},titles:{},sent:{},...x};save();render()}catch(e){m.textContent='Это не копия данных приложения. Вставьте текст целиком.'}}),m))}
+};
+
+function render(){nav();if(NARROW){$('here').hidden=false;$('here').textContent=`Сейчас: ${cur.b}, урок ${cur.n}. Откройте книгу ниже, чтобы выбрать другой.`}$('crumb').textContent=`Книга ${cur.b} · урок ${cur.n}`;$('title').textContent=titleOf(cur.b,cur.n);
+ const t=$('tabs');t.textContent='';Object.keys(VIEWS).forEach(k=>t.append(btn(k,()=>{tab=k;render()},k===tab?'on':'')));
+ const v=$('view');v.textContent='';VIEWS[tab](v)}
+stats();render();
+</script>
